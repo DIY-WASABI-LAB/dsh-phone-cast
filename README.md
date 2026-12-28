@@ -1,5 +1,7 @@
 # dsh-phone-cast（DSH 完整界面 / 会话信息同步，兼容旧界面投射）
 
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
 > **0.6.0（当前）起，Windows 同步端 1.3.6 与 Android DIY-GO 1.7.4 都使用原版完整 DeepSeek Harness 界面，通过 `op:"info"` 的 `webRpc/webFetch/webBundle/stream*` 与 DSH 的 HostTunnel 通信，只传 JSON 与事件流；Android 已删除本地预设内容页，只保留连接设置与隐藏 info 桥。** 同一台 PC 的 `18780` 接口可以同时供 Android 与 Windows 连接，不再只服务一个客户端。旧的 `op:"sync"` 屏幕投射协议仅保留给 1.4.x 及更早客户端。
 >
 > **官网：https://jiemoai.work/ — 模型装载器也在这个页面。**
