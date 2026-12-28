@@ -1,6 +1,6 @@
 # dsh-phone-cast（DSH 完整界面 / 会话信息同步，兼容旧界面投射）
 
-> **0.6.0（当前）起，Windows 同步端 1.3.2 与 Android DIY-GO 1.7.1 都使用原版完整 DeepSeek Harness 界面，通过 `op:"info"` 的 `webRpc/webFetch/webBundle/stream*` 与 DSH 的 HostTunnel 通信，只传 JSON 与事件流；Android 1.7.1 已删除本地预设内容页，只保留连接设置与隐藏 info 桥。** 同一台 PC 的 `18780` 接口可以同时供 Android 与 Windows 连接，不再只服务一个客户端。旧的 `op:"sync"` 屏幕投射协议仅保留给 1.4.x 及更早客户端。
+> **0.6.0（当前）起，Windows 同步端 1.3.6 与 Android DIY-GO 1.7.4 都使用原版完整 DeepSeek Harness 界面，通过 `op:"info"` 的 `webRpc/webFetch/webBundle/stream*` 与 DSH 的 HostTunnel 通信，只传 JSON 与事件流；Android 已删除本地预设内容页，只保留连接设置与隐藏 info 桥。** 同一台 PC 的 `18780` 接口可以同时供 Android 与 Windows 连接，不再只服务一个客户端。旧的 `op:"sync"` 屏幕投射协议仅保留给 1.4.x 及更早客户端。
 >
 > **官网：https://jiemoai.work/ — 模型装载器也在这个页面。**
 >
@@ -13,7 +13,14 @@
 - **完整 Harness / info 通道（当前默认）**：插件通过 DSH 的 HostTunnel 和认证 cookie 提供会话、工作区、插件、自动化任务、模型、附件上传、用户问题/审批、插件资源（`webRpc/webFetch/webBundle/stream*`）以及原有 `hello/list/open/poll/send/create/cancel/archive`。Windows 同步端和 Android 的完整 Harness 界面用这条通道；不需要启动无头浏览器，不传屏幕帧。
 - **旧 `op:"sync"` 屏幕投射通道（仅 1.4.x 及更早客户端）**：首次请求页面时启动无头 Chromium 内核浏览器，登录 DSH 并把页面截成 JPEG、转发点击/滚动/输入。这条旧通道只为兼容保留，1.5.0/1.3.0 默认不请求。
 
-手机 App 是独立工程 `dsh-phone-cast-app/`，当前产品名为 **DIY-GO**（包名 `work.jiemoai.diygo`），配套版本为 **1.7.1**；Windows 同步端配套版本为 **1.3.2**。当前范围包含 DSH 完整原版界面、附件上传与模型选择；Android 不再提供本地预设会话界面，不含其他 AI 平台的本地 UI。装载器 P2P 首次连接前，需要手机在 DIY-GO 的「设置 → P2P 信令 → 管理电脑授权」里输入电脑端显示的 8 位授权码；这是 PC 访问信令的授权门禁，不是 DSH 插件接口。授权后，PC 创建/加入 8 位字母+数字房间，手机用房间号 + Key 加入，同一房间内的已授权端点自动互联，不再做逐端配对/白名单/信任。
+手机 App 是独立工程 `dsh-phone-cast-app/`，当前产品名为 **DIY-GO**（包名 `work.jiemoai.diygo`），配套版本为 **1.7.4**；Windows 同步端配套版本为 **1.3.6**。当前范围包含 DSH 完整原版界面、附件上传与模型选择；Android 不再提供本地预设会话界面，不含其他 AI 平台的本地 UI。装载器 P2P 首次连接前，需要手机在 DIY-GO 的「设置 → P2P 信令 → 管理电脑授权」里输入电脑端显示的 8 位授权码；这是 PC 访问信令的授权门禁，不是 DSH 插件接口。授权后，PC 创建/加入 8 位字母+数字房间，手机用房间号 + Key 加入，同一房间内的已授权端点自动互联，不再做逐端配对/白名单/信任。
+
+## 安装与仓库
+
+- GitHub 仓库：https://github.com/DIY-WASABI-LAB/dsh-phone-cast
+- Release 下载（含完整发布包）：https://github.com/DIY-WASABI-LAB/dsh-phone-cast/releases/tag/v0.6.0
+- 从 GitHub 安装到 DSH profile：`dsh plugin --profile <profile> add github:DIY-WASABI-LAB/dsh-phone-cast`
+- 从 Release zip 安装：先解压 `dsh-phone-cast-0.6.0.zip`，再执行 `dsh plugin --profile <profile> add ./dsh-phone-cast-0.6.0`
 
 ## 在 DSH 里的实际行为
 

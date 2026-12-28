@@ -2,7 +2,31 @@
   "name": "@local/dsh-phone-cast",
   "version": "0.6.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.txt",
   "homepage": "https://jiemoai.work/",
+  "author": {
+    "name": "芥末实验室 (Jiemo Lab)",
+    "url": "https://jiemoai.work/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DIY-WASABI-LAB/dsh-phone-cast.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DIY-WASABI-LAB/dsh-phone-cast/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "phone-cast",
+    "host-tunnel",
+    "remote-control",
+    "android",
+    "windows",
+    "sync",
+    "p2p"
+  ],
   "description": "Official site: https://jiemoai.work/ (the model loader is also on that page). DSH full-Harness and session-information bridge for DIY-GO and the Windows sync client. Provides the info protocol (hello/list/open/poll/send/create/cancel/archive) plus the webRpc/webFetch/webBundle/stream* HostTunnel channel and preset workspace/session/chat JSON APIs over the model-loader API-forwarding/P2P link; the legacy screen projection protocol remains available for older clients.",
   "type": "module",
   "exports": {
@@ -15,10 +39,12 @@
     "index.js",
     "client.js",
     "lib",
+    "vendor",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE.txt"
   ],
   "dsh": {
     "bundle": {
