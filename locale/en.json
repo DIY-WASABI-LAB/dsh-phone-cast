@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH-手机端-windows同步端",
+    "description": "Official site: https://jiemoai.work/ (the model loader is also on that page). Serves workspace, session, message, and runtime-state JSON for the local preset UI in DIY-GO 1.5+ and the Windows sync client 1.3+. Supports opening, creating, sending, cancelling, and archiving sessions through the model-loader slot-4 API over P2P, LAN, or IPv6 direct mode. P2P carries session information only, not screen frames or input events. The legacy projection protocol remains available for 1.4.x and older clients. Listens on 127.0.0.1 only."
+  }
+}

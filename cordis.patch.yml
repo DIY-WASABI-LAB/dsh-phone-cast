@@ -1,0 +1,15 @@
+# Bundle patch for dsh-phone-cast.
+#
+# One Host row owns the local projection service. The row id is the stable
+# identity of the plugin in the profile patch; keep it stable across versions.
+- insert:
+    - id: phone-cast
+      name: '@local/dsh-phone-cast'
+      config:
+        port: 18780
+        model: dsh-screen
+        width: 480
+        height: 853
+        deviceScaleFactor: 2
+        jpegQuality: 70
+        desktopMark: true

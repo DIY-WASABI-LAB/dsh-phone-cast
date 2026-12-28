@@ -1,0 +1,36 @@
+{
+  "name": "@local/dsh-phone-cast",
+  "version": "0.6.0",
+  "private": true,
+  "homepage": "https://jiemoai.work/",
+  "description": "Official site: https://jiemoai.work/ (the model loader is also on that page). DSH full-Harness and session-information bridge for DIY-GO and the Windows sync client. Provides the info protocol (hello/list/open/poll/send/create/cancel/archive) plus the webRpc/webFetch/webBundle/stream* HostTunnel channel and preset workspace/session/chat JSON APIs over the model-loader API-forwarding/P2P link; the legacy screen projection protocol remains available for older clients.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  }
+}
