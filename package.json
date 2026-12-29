@@ -2,7 +2,7 @@
   "name": "@local/dsh-phone-cast",
   "version": "0.6.0",
   "private": true,
-  "license": "SEE LICENSE IN LICENSE.txt",
+  "license": "MIT",
   "homepage": "https://jiemoai.work/",
   "author": {
     "name": "芥末实验室 (Jiemo Lab)",
