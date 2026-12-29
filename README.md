@@ -2,7 +2,7 @@
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
-> **0.6.0（当前）起，Windows 同步端 1.3.6 与 Android DIY-GO 1.7.4 都使用原版完整 DeepSeek Harness 界面，通过 `op:"info"` 的 `webRpc/webFetch/webBundle/stream*` 与 DSH 的 HostTunnel 通信，只传 JSON 与事件流；Android 已删除本地预设内容页，只保留连接设置与隐藏 info 桥。** 同一台 PC 的 `18780` 接口可以同时供 Android 与 Windows 连接，不再只服务一个客户端。旧的 `op:"sync"` 屏幕投射协议仅保留给 1.4.x 及更早客户端。
+> **0.6.0 起，Windows 同步端 1.3.6 与 Android DIY-GO 1.7.4 都使用原版完整 DeepSeek Harness 界面，通过 `op:"info"` 的 `webRpc/webFetch/webBundle/stream*` 与 DSH 的 HostTunnel 通信，只传 JSON 与事件流；Android 已删除本地预设内容页，只保留连接设置与隐藏 info 桥。** 同一台 PC 的 `18780` 接口可以同时供 Android 与 Windows 连接，不再只服务一个客户端。旧的 `op:"sync"` 屏幕投射协议仅保留给 1.4.x 及更早客户端。
 >
 > **官网：https://jiemoai.work/ — 模型装载器也在这个页面。**
 >
@@ -20,20 +20,22 @@
 ## 安装与仓库
 
 - GitHub 仓库：https://github.com/DIY-WASABI-LAB/dsh-phone-cast
-- Release 下载（含完整发布包）：https://github.com/DIY-WASABI-LAB/dsh-phone-cast/releases/tag/v0.6.0
+- Release 下载（含完整发布包）：https://github.com/DIY-WASABI-LAB/dsh-phone-cast/releases/tag/v0.6.1
 - 从 GitHub 安装到 DSH profile：`dsh plugin --profile <profile> add github:DIY-WASABI-LAB/dsh-phone-cast`
-- 从 Release zip 安装：先解压 `dsh-phone-cast-0.6.0.zip`，再执行 `dsh plugin --profile <profile> add ./dsh-phone-cast-0.6.0`
+- 从 Release zip 安装：先解压 `dsh-phone-cast-0.6.1.zip`，再执行 `dsh plugin --profile <profile> add ./dsh-phone-cast-0.6.1`
 
 ## 在 DSH 里的实际行为
 
 - 插件启动时只监听 `127.0.0.1:18780`（可在插件 config 中改 `port`）。它不会把端口暴露到局域网。
+- **本机控制接口默认强制认证（默认拒绝）**：`/health`、`/v1/*`、`/p2p/*` 全部要求 `Authorization: Bearer <token>`（`/p2p/page` 的一次性入口令牌会换取 HttpOnly + SameSite=Strict 的 `/p2p` 会话 Cookie，隐藏页脚本与信令代理也走认证）。不会出现未配置 `authToken` 时直接放行的情况。
+- 未显式配置 `authToken` 时，插件首次启动会生成 32 字节随机令牌并保存到本用户目录的 `dsh-phone-cast.token`（Windows：`%LOCALAPPDATA%\DiyGoSync\dsh-phone-cast.token`；macOS：`~/Library/Application Support/DiyGoSync/dsh-phone-cast.token`；Linux：`~/.config/diygo-sync/dsh-phone-cast.token`，可用 `authTokenFile` 或环境变量 `DSH_PHONE_CAST_TOKEN_FILE` 覆盖路径）。令牌文件不会通过任何 HTTP 接口返回。
 - 完整 Harness/info 通道懒查找 DSH 的 `webTunnel`/`connection` 服务，用 DSH 进程的启动令牌（`ctx.connection.authenticatedUrl(...)`）换取登录 cookie，再经 HostTunnel 转发请求；正常不需要无头浏览器。
 - 旧 `op:"sync"` 屏幕投射路径第一次真正请求页面时才启动无头浏览器；Headless 使用独立配置，不打开可见窗口，也不读写你正在用的浏览器配置；插件卸载时会结束它。
 - 插件激活不硬依赖 `webApp` / `connection` 服务：服务存在时按请求懒查找，缺失时激活仍能完成，投射请求会返回明确错误；也可用 config 的 `webUrl` 指定 DSH Web 地址。这样在 DSH 服务启动顺序不同、或暂时没有 Web 运行时的环境里不会把整个插件加载拖垮。
 - 默认视口 `480×853`（竖屏手机布局）、`deviceScaleFactor: 2`，所以手机收到的帧是 `960×1706` 像素；JPEG 质量 70。手机 App 会在每次同步命令里带 `viewport`（当前手机的有效屏幕 CSS 尺寸和缩放），插件按请求调整 Headless 页面；DIY-GO 用这个把 DSH 页面铺满整屏。没有带 `viewport` 的旧客户端仍使用 config 默认值。窄屏下 DSH 会切换紧凑布局并折叠侧边栏；插件的窄屏样式把 DSH 左上角侧栏按钮呈现为 DeepSeek 手机端常见的两条横线，点开后就是 DSH 原生完整侧栏（插件不替换其内容）。同步响应返回 `sidebarOpen`，DIY-GO 1.3.1 据此在侧栏展开时自动隐藏自己的输入把手和设置圆点。
   - 帧的 `w`/`h` 是像素尺寸；输入坐标仍是 0–1 归一化坐标，所以 `deviceScaleFactor` 不影响手机端点击映射。
   - 每请求 `viewport` 的合法范围是 320–2560 CSS 像素宽/高、倍率 1–3；超出范围会被忽略。画面会在视口变化后先等待约 150ms 再截图。
-- 提供两个 OpenAI 外观的路由：`GET /v1/models` 和 `POST /v1/chat/completions`。模型 id 是 `dsh-screen`，它不是聊天模型：普通聊天请求会得到 400，必须是手机端的同步命令 JSON。
+- 提供两个 OpenAI 外观的路由：`GET /v1/models` 和 `POST /v1/chat/completions`（以及 `GET /health`、`/v1/loader*`、`/p2p/*`），全部要求 Bearer 认证或已认证的 P2P 页面 Cookie。模型 id 是 `dsh-screen`，它不是聊天模型：普通聊天请求会得到 400，必须是手机端的同步命令 JSON。
 - 同一个 `18780` 接口可以同时服务多个客户端（Android + Windows，或直连 + P2P 转发）；插件不维护“唯一当前客户端”锁。并发请求共享一个 HostTunnel/WebTunnel，并按 streamId 多路复用；多个客户端可以同时保持 `$events` 与各类流。
 
 ## 配置
@@ -66,7 +68,8 @@
 | `desktopMark` | `true` | 给 Headless 页面注入最小 DSH Desktop 预加载标记（`window.dshDesktop.protocolVersion=1`），使「用量统计」等只在桌面端挂载的客户端插件也出现在手机投射页；在 ≤900px 页面里会隐藏用量统计的首页概览覆盖层，让手机首页保持干净，完整用量统计页仍可打开。设为 `false` 可保持纯浏览器 Web UI（使用统计入口也会消失） |
 | `browserPath` | 自动查找 | 指定 Chromium 内核浏览器可执行文件，或 PATH 中的命令名（如 `msedge`、`chrome`、`chromium`） |
 | `webUrl` | 自动 | 手动指定 DSH Web 根地址时使用；仍会调用 `authenticatedUrl` 加启动令牌 |
-| `authToken` | 空 | 非空时要求 `Authorization: Bearer <token>`；同时在装载器 API 条目里填同样的 Key |
+| `authToken` | 空 | 留空时自动生成并复用本机令牌文件；显式填写则强制使用该值作为 `Authorization: Bearer <token>`，不再读写令牌文件。所有本机路由默认都需要认证 |
+| `authTokenFile` | 空 | 自定义自动生成令牌文件的路径；留空使用 `%LOCALAPPDATA%\DiyGoSync\dsh-phone-cast.token`（受 `DSH_PHONE_CAST_TOKEN_FILE` 环境变量影响）。显式配置 `authToken` 时忽略 |
 
 ## 浏览器与环境兼容
 
@@ -80,14 +83,22 @@
 
 1. 打开「模型装载器」→ 模型4 的 API 转发面板（槽位4）。
 2. 在三条线上 API 配置里选一条空位（或替换一条）：启用，Base URL 填
-   `http://127.0.0.1:18780/v1`，Key 留空（除非插件配置了 `authToken`）。
+   `http://127.0.0.1:18780/v1`，Key 填插件令牌（默认从 `%LOCALAPPDATA%\DiyGoSync\dsh-phone-cast.token` 读取；若配置了 `authToken` 则填该值）。模型装载器同步更新后会自动读取该令牌文件，届时可不再手填；旧版装载器不会自动读取，必须手填，否则 `/health`、`/v1/models`、`/v1/chat/completions` 与 `/v1/loader/register` 会返回 401。
 3. 点「拉取」，模型下拉里会出现 `dsh-screen`；选中它。
 4. 需要时把该条设为默认，然后点「装载并切换」/启动槽位4。
 5. 装载器远程互联页连上房间；PC 首次使用信令前由手机端在「管理电脑授权」输入电脑屏幕上的 8 位授权码；授权后手机端 App 用同一 8 位房间号 + Key 加入，同房间已授权端点自动互联，不再做逐端配对/白名单/信任。
 6. 手机端用同一个装载器 P2P 网关调用模型 `s4:dsh-screen` 即可。手机 App 会自动从 `/api/models` 里寻找它。
-7. 也可以不用 P2P：把槽位4的服务模式切到「局域网」或「IPv6 直连」，点「复制直连密钥」，手机端填地址和密钥；手机 App 会走槽位4 API Hub 的 `/v1/models` 和 `/v1/chat/completions`，模型 ID 为 `dsh-screen`。
+7. 也可以不用 P2P：把槽位4的服务模式切到「局域网」或「IPv6 直连」，点「复制直连密钥」，手机端填地址和密钥；手机 App 会走槽位4 API Hub 的 `/v1/models` 和 `/v1/chat/completions`，模型 ID 为 `dsh-screen`。若手机端直接连 `18780`（例如模拟器 `10.0.2.2:18780` 或端口转发），在直连密钥中填插件令牌文件里的令牌（或显式配置的 `authToken`），否则会返回 401。
 
-## 0.6.0 多端与完整功能白名单（当前）
+## 0.6.1 本机接口默认强制认证（当前）
+
+- 本机 `18780` 的 `/health`、`/v1/*`、`/p2p/*` 全部默认要求认证，不存在未配置 `authToken` 时直接放行的路径。
+- 未显式配置 `authToken` 时自动生成 32 字节随机令牌并写入本用户令牌文件（默认 `%LOCALAPPDATA%\DiyGoSync\dsh-phone-cast.token`，不会通过 HTTP 返回）；显式 `authToken` 优先且不落盘。
+- `POST /p2p/page?token=...` 先校验一次性页面令牌，再设置 HttpOnly + SameSite=Strict 的 `/p2p` 会话 Cookie 并跳转到不带令牌的地址；Cookie 请求继续校验同源。
+- 新版 Windows 同步端与模型装载器会自动读取同一令牌文件并附带 `Authorization: Bearer`；直接连 `18780` 的客户端需填令牌文件内容或显式配置的 `authToken`，旧版客户端会收到 401。
+- 本版本随附 `dsh-phone-cast-0.6.1.zip`。
+
+## 0.6.0 多端与完整功能白名单
 
 - 多客户端：已实测 Android 1.6.0（直连 `http://10.0.2.2:18780/v1`）与 Windows 1.3.1（直连 `http://127.0.0.1:18780/v1`）同时连接同一个 `dsh-phone-cast` 插件，两端均加载完整 Harness、工作区与真实会话列表；Android 插件页、设置页、自动化任务页同时可操作，没有客户端互斥。Windows 1.3.1 的本机检测顺序为插件 `18780` → 装载器 API Hub `1237`，Android 1.6.0 可直连或经装载器 P2P。
 - 白名单补齐：0.6.0 在原有会话/工作区/插件/自动化/模型/附件/账户/审批问答基础白名单上，新增 `officeKit/generation`、`officeKit/render`（文档预览）、`subagents/prompt`、`subagents/interruptByUser`（子智能体交互）、`credentials/set`、`credentials/unset`（模型与网页搜索供应商密钥设置）、`account/reportNotificationEvent`、`account/startSignIn`、`account/cancelSignIn`、`account/signOut`（账号菜单与通知）。
@@ -95,7 +106,7 @@
 - 仍属装载器侧的限制：远程网关的 `/api/chat` 按槽位串行，P2P 下多请求需要客户端用自己的发送队列适配；不等于插件不能同时服务多个客户端。客户端直连 18780 不经过该队列。
 - 本版本随附 `dsh-phone-cast-0.6.0.zip`。
 
-## info 信息协议（0.6.0，当前）
+## info 信息协议（0.6.0 起，当前）
 
 传输路径与旧协议相同：直连为 `POST http://127.0.0.1:18780/v1/chat/completions`（经槽位4 API Hub 时使用 `http://127.0.0.1:1237/v1/chat/completions`，模型 `dsh-screen`），P2P 为装载器 `POST /api/chat`（模型 `s4:dsh-screen`）；`stream:false`，唯一 user 消息是下面这个 JSON 字符串：
 
