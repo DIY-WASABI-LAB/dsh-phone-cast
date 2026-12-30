@@ -8,6 +8,8 @@
 >
 > 模型装载器下载与说明：https://jiemoai.work/diyai-loader.html
 >
+> **本地优先（当前整改）：能提前放到客户端的全部本地预置/持久缓存（Harness 前端 JS/CSS/字体/图标、插件 UI 包、模型目录、默认配置、模板文案、已同步历史与会话骨架、已下载附件/文件快照、静态能力清单等），P2P 只传无法预知的实时关键增量（用户输入/指令、模型流式 token/新消息、任务进度/审批/错误/连接状态、小型控制回执、按需读取的单个文件增量）。插件侧默认开启 `localFirst`：`webBundle` 返 `local_asset_required`；可预置的全量/静态 RPC（如 `session/list`、`session/search`、`session/page`、`models/catalog`、插件/市场/设置目录等）返 `local_data_required`；`webFetch` 的导出/变更/diff/上传等重路线返 `local_data_required`；允许的 RPC 响应上限 128 KiB、webFetch 响应上限 128 KiB、单次 streamPoll 最多 200 条且批量字节预算 128 KiB，单条事件超预算返 `stream_event_too_large`（历史快照应本地化）。本机只读入口 `/v1/local/info` 仅回环+Bearer，禁用写入、上传、命令执行与事件回答。`hello.capabilities.deliveryPolicy` 返回完整策略与限额。原有 info 动作中 `list`/`models` 在 `localFirst` 下同样返回 `local_data_required`，`open`/`poll`/`web`/`manage` 等响应超过 128 KiB 返回 `response_too_large`。**
+>
 > 配套手机 App：**DIY-GO**（包名 `work.jiemoai.diygo`）；Windows 同步端与插件下载：https://jiemoai.work/diygo/
 
 **本插件是 DSH 完整界面/会话同步桥，不是模型服务。** 它在「模型装载器」的槽位 4「API 转发（书库、P2P 同用）」后面提供本机 OpenAI 兼容入口，接口背后有两条通道：
@@ -20,9 +22,9 @@
 ## 安装与仓库
 
 - GitHub 仓库：https://github.com/DIY-WASABI-LAB/dsh-phone-cast
-- Release 下载（含完整发布包）：https://github.com/DIY-WASABI-LAB/dsh-phone-cast/releases/tag/v0.6.1
+- Release 下载（含完整发布包）：https://github.com/DIY-WASABI-LAB/dsh-phone-cast/releases/tag/v0.6.2
 - 从 GitHub 安装到 DSH profile：`dsh plugin --profile <profile> add github:DIY-WASABI-LAB/dsh-phone-cast`
-- 从 Release zip 安装：先解压 `dsh-phone-cast-0.6.1.zip`，再执行 `dsh plugin --profile <profile> add ./dsh-phone-cast-0.6.1`
+- 从 Release zip 安装：先解压 `dsh-phone-cast-0.6.2.zip`，再执行 `dsh plugin --profile <profile> add ./dsh-phone-cast-0.6.2`
 
 ## 在 DSH 里的实际行为
 
@@ -70,6 +72,10 @@
 | `webUrl` | 自动 | 手动指定 DSH Web 根地址时使用；仍会调用 `authenticatedUrl` 加启动令牌 |
 | `authToken` | 空 | 留空时自动生成并复用本机令牌文件；显式填写则强制使用该值作为 `Authorization: Bearer <token>`，不再读写令牌文件。所有本机路由默认都需要认证 |
 | `authTokenFile` | 空 | 自定义自动生成令牌文件的路径；留空使用 `%LOCALAPPDATA%\DiyGoSync\dsh-phone-cast.token`（受 `DSH_PHONE_CAST_TOKEN_FILE` 环境变量影响）。显式配置 `authToken` 时忽略 |
+| `localFirst` | `true` | 本地优先：拦截可预置静态/全量数据经 P2P 搬运，只放行小体积实时增量；见上方「本地优先」说明 |
+| `maxRpcResponseBytes` | `131072`（128 KiB） | `localFirst` 下允许的单个 `webRpc` 结果上限，超出返 `response_too_large` |
+| `maxFetchRequestBytes` / `maxFetchResponseBytes` | `131072` / `131072` | `localFirst` 下 `webFetch` 请求体/响应体上限，超出返 `request_too_large` / `response_too_large` |
+| `maxStreamPollEvents` / `maxStreamPollBytes` | `200` / `131072` | `localFirst` 下 `streamPoll` 单批条数/批量字节预算；单条事件超预算返 `stream_event_too_large`，历史快照需改本地读取 |
 
 ## 浏览器与环境兼容
 
@@ -90,7 +96,16 @@
 6. 手机端用同一个装载器 P2P 网关调用模型 `s4:dsh-screen` 即可。手机 App 会自动从 `/api/models` 里寻找它。
 7. 也可以不用 P2P：把槽位4的服务模式切到「局域网」或「IPv6 直连」，点「复制直连密钥」，手机端填地址和密钥；手机 App 会走槽位4 API Hub 的 `/v1/models` 和 `/v1/chat/completions`，模型 ID 为 `dsh-screen`。若手机端直接连 `18780`（例如模拟器 `10.0.2.2:18780` 或端口转发），在直连密钥中填插件令牌文件里的令牌（或显式配置的 `authToken`），否则会返回 401。
 
-## 0.6.1 本机接口默认强制认证（当前）
+## 0.6.2 本地优先 P2P 限流与只读入口修复（当前）
+
+- `localFirst` 默认开启（仍可通过配置关闭）：`webRpc` 中 42 项可本地预置的全量/静态方法（如 `session/list`、`session/search`、`session/page`、`models/catalog`、插件/市场/设置目录等）返回 `local_data_required`；`webBundle` 返回 `local_asset_required`；`webFetch` 的 `export`、`changes`、`present`、`upload` 等重路线返回 `local_data_required`。
+- 原有 info 动作 `list`、`models` 在 `localFirst` 下同样返回 `local_data_required`，不再经 P2P 传会话/模型目录；`open`、`poll`、`web`、`manage` 等 legacy 动作结果超过 128 KiB 时返回 `response_too_large`。
+- 放行的 RPC/webFetch 响应上限 128 KiB，单次 `streamPoll` 最多 200 条且批量字节预算 128 KiB，单条事件超预算返回 `stream_event_too_large`。
+- 本机只读入口 `/v1/local/info` 严格禁用写入、上传、命令执行与事件回答（`allowEventAnswers` 不再被硬编码放行），`settings/mutate` 返回 `write_disabled`、`$events/result` 返回 `method_denied`。
+- P2P 页面客户端区分 DataChannel 与链路关闭，离线 5 秒看门狗重连，`closed` 后重建实例。
+- 本版本随附 `dsh-phone-cast-0.6.2.zip`。
+
+## 0.6.1 本机接口默认强制认证
 
 - 本机 `18780` 的 `/health`、`/v1/*`、`/p2p/*` 全部默认要求认证，不存在未配置 `authToken` 时直接放行的路径。
 - 未显式配置 `authToken` 时自动生成 32 字节随机令牌并写入本用户令牌文件（默认 `%LOCALAPPDATA%\DiyGoSync\dsh-phone-cast.token`，不会通过 HTTP 返回）；显式 `authToken` 优先且不落盘。
