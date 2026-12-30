@@ -22,9 +22,9 @@
 ## 安装与仓库
 
 - GitHub 仓库：https://github.com/DIY-WASABI-LAB/dsh-phone-cast
-- Release 下载（含完整发布包）：https://github.com/DIY-WASABI-LAB/dsh-phone-cast/releases/tag/v0.6.2
+- Release 下载（含完整发布包）：https://github.com/DIY-WASABI-LAB/dsh-phone-cast/releases/tag/v0.6.3
 - 从 GitHub 安装到 DSH profile：`dsh plugin --profile <profile> add github:DIY-WASABI-LAB/dsh-phone-cast`
-- 从 Release zip 安装：先解压 `dsh-phone-cast-0.6.2.zip`，再执行 `dsh plugin --profile <profile> add ./dsh-phone-cast-0.6.2`
+- 从 Release zip 安装：先解压 `dsh-phone-cast-0.6.3.zip`，再执行 `dsh plugin --profile <profile> add ./dsh-phone-cast-0.6.3`
 
 ## 在 DSH 里的实际行为
 
@@ -96,7 +96,15 @@
 6. 手机端用同一个装载器 P2P 网关调用模型 `s4:dsh-screen` 即可。手机 App 会自动从 `/api/models` 里寻找它。
 7. 也可以不用 P2P：把槽位4的服务模式切到「局域网」或「IPv6 直连」，点「复制直连密钥」，手机端填地址和密钥；手机 App 会走槽位4 API Hub 的 `/v1/models` 和 `/v1/chat/completions`，模型 ID 为 `dsh-screen`。若手机端直接连 `18780`（例如模拟器 `10.0.2.2:18780` 或端口转发），在直连密钥中填插件令牌文件里的令牌（或显式配置的 `authToken`），否则会返回 401。
 
-## 0.6.2 本地优先 P2P 限流与只读入口修复（当前）
+## 0.6.3 复查修复（当前）
+
+- `localFirst` 和 `maxFetchRequestBytes` / `maxFetchResponseBytes` / `maxRpcResponseBytes` / `maxStreamPollEvents` / `maxStreamPollBytes` 现在会进入规范化配置并真正生效；`localFirst: false` 可关闭本地优先，自定义限额会传入 WebTunnel 与 InfoHostAdapter。
+- 本机只读入口 `/v1/local/info` 补齐上行流门禁：`allowWrites: false` 时 `terminal/attach` 的 `streamOpen`、`streamSend`、`streamEnd` 均返回 `write_disabled`，不能再经只读入口向终端写入。
+- `streamPoll` 对 `kind: "end"` / `"error"` 终止事件返回 `done: true`，避免客户端不清理流元数据。
+- P2P 页面客户端只在真实 `connected` 时报告 `joined`；`waiting` / `negotiating` 报告 `reconnecting`，`negotiating` 超过 15 秒主动重入房，并忽略旧链路实例的迟到事件。
+- 本版本随附 `dsh-phone-cast-0.6.3.zip`。
+
+## 0.6.2 本地优先 P2P 限流与只读入口修复
 
 - `localFirst` 默认开启（仍可通过配置关闭）：`webRpc` 中 42 项可本地预置的全量/静态方法（如 `session/list`、`session/search`、`session/page`、`models/catalog`、插件/市场/设置目录等）返回 `local_data_required`；`webBundle` 返回 `local_asset_required`；`webFetch` 的 `export`、`changes`、`present`、`upload` 等重路线返回 `local_data_required`。
 - 原有 info 动作 `list`、`models` 在 `localFirst` 下同样返回 `local_data_required`，不再经 P2P 传会话/模型目录；`open`、`poll`、`web`、`manage` 等 legacy 动作结果超过 128 KiB 时返回 `response_too_large`。
